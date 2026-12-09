@@ -76,10 +76,16 @@ label.f{display:block;margin:14px 0 6px;color:var(--mut);font-size:13px}
   <button class="nav" data-v="systems">◐ Design systems</button>
   <button class="nav" data-v="skills">⚒ Skills &amp; plugins</button>
   <button class="nav" data-v="settings">⚙ Settings</button>
-  <div class="sidefoot">Local-first · Apache-2.0<br><span id="ver"></span></div>
+  <div class="note" style="padding:14px 8px 4px">RECENTS</div><div id="sideRecents"></div><div class="sidefoot">Local-first · Apache-2.0<br><span id="ver"></span></div>
  </aside>
  <main id="main">
   <section class="view on" id="v-home">
+   <div class="crow" style="margin:0 0 8px"><input id="searchBox" placeholder="Search projects, systems, skills…" style="flex:1;min-width:180px;border-radius:999px">
+   <button class="btn ghost" onclick="nav('settings')">Model / BYOK</button>
+   <button class="btn" onclick="document.querySelector('#brief').focus()">+ New project</button></div>
+   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+    <div class="card"><h3>24</h3><p>Design systems</p></div><div class="card"><h3>12</h3><p>Skills & plugins</p></div>
+    <div class="card"><h3>8</h3><p>Artifact types</p></div><div class="card"><h3>BYOK</h3><p>Any OpenAI-compatible model</p></div></div>
    <div class="note">THE OPEN-SOURCE CLAUDE DESIGN ALTERNATIVE</div>
    <h1>What do you want<br>to design today?</h1>
    <p class="sub">Describe a brief. OpenDesign locks a direction from your design system, streams a real artifact, and lets you critique and export it — prototypes, dashboards, decks, images and motion.</p>
@@ -123,14 +129,14 @@ label.f{display:block;margin:14px 0 6px;color:var(--mut);font-size:13px}
  <div class="wsbar"><button class="btn ghost" id="backBtn">←</button><b id="wsTitle">Untitled</b>
   <div class="tabs"><button id="tabChat">Chat</button><button id="tabPrev" class="on">Preview</button><button id="tabCode">Code</button></div>
   <button class="btn ghost" id="exportBtn">Export HTML</button>
-  <button class="btn ghost" id="shareBtn">Share</button>
+  <button class="btn ghost" id="pdfBtn">Export PDF</button><button class="btn ghost" id="shareBtn">Share</button>
  </div>
  <div id="stage">
   <div id="chat"><div id="msgs"></div>
    <div id="iterate"><input id="iterInput" placeholder="Critique or refine…"><button class="btn" id="iterBtn">↑</button></div>
   </div>
   <div id="previewWrap">
-   <div id="pvTools">
+   <div id="pvTools"><span class="chip on">index.html</span><span class="chip">DESIGN.md</span>
     <button class="chip on" data-w="100%">Desktop</button><button class="chip" data-w="768px">Tablet</button><button class="chip" data-w="390px">Mobile</button>
     <span class="note" id="pvNote">Sandboxed preview</span>
    </div>
@@ -223,6 +229,12 @@ function renderProjects(){const p=projects();
  $$("[data-open]").forEach(b=>b.onclick=()=>openProject(projects()[+b.dataset.open]));
  $$("[data-del]").forEach(b=>b.onclick=()=>{const a=projects();a.splice(+b.dataset.del,1);store.set("od_projects",a);renderProjects()})}
 renderProjects();
+function renderSide(){const p=projects();$("#sideRecents").innerHTML=p.slice(0,6).map((x,i)=>`<button class="nav" data-sopen="${i}">${esc(x.title.slice(0,26))}</button>`).join("")||'<div class="note" style="padding:4px 8px">No projects yet</div>';
+ $$("[data-sopen]").forEach(b=>b.onclick=()=>openProject(projects()[+b.dataset.sopen]))}
+renderSide();
+$("#searchBox").addEventListener("input",e=>{const q=e.target.value.toLowerCase();if(!q)return;
+ const si=SYSTEMS.findIndex(x=>x[0].toLowerCase().includes(q));if(si>=0){curSys=si;$("#sysSel").value=si}
+ const ki=SKILLS.findIndex(x=>x[0].toLowerCase().includes(q));if(ki>=0){curSkill=ki;$("#skillSel").value=ki}});
 function cfg(){return store.get("od_cfg",{base:"https://api.openai.com/v1",key:"",model:""})}
 function fillCfg(){const c=cfg();$("#baseUrl").value=c.base;$("#apiKey").value=c.key;$("#model").value=c.model;agentNote()}
 $("#preset").onchange=e=>{if(e.target.value!=="custom")$("#baseUrl").value=e.target.value};
@@ -347,6 +359,7 @@ function b64(s){return btoa(unescape(encodeURIComponent(s)))}
 $("#exportBtn").onclick=()=>{if(!cur)return;const name=cur.title.replace(/\W+/g,"-").toLowerCase()+".html";
  try{const p=AndroidBridge.saveFile(name,b64(cur.html));alert("Exported HTML\n"+p)}
  catch(e){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([cur.html],{type:"text/html"}));a.download=name;a.click()}};
+$("#pdfBtn").onclick=()=>{try{$("#pv").contentWindow.focus();$("#pv").contentWindow.print()}catch(e){alert("PDF export: use Export HTML, then print from browser.")}};
 $("#shareBtn").onclick=()=>{if(!cur)return;
  try{AndroidBridge.shareText(cur.title,cur.html)}catch(e){navigator.clipboard&&navigator.clipboard.writeText(cur.html);alert("HTML copied.")}};
 </script></body></html>
