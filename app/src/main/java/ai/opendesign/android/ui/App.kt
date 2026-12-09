@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -49,13 +50,13 @@ import ai.opendesign.android.ui.theme.LocalOdTokens
 import ai.opendesign.android.ui.theme.OdRadius
 
 /** Top-level destinations, in upstream nav-rail order. */
-enum class Destination(val label: String, val icon: ImageVector) {
-    HOME("Home", Icons.Filled.Home),
-    COMMUNITY("Community", Icons.Filled.Language),
-    ALL_PROJECTS("All projects", Icons.Filled.Folder),
-    DESIGN_SYSTEMS("Design systems", Icons.Filled.Palette),
-    PLUGINS("Plugins", Icons.Filled.Extension),
-    SETTINGS("Settings", Icons.Filled.Settings),
+enum class Destination(val label: String, val shortLabel: String, val icon: ImageVector) {
+    HOME("Home", "Home", Icons.Filled.Home),
+    COMMUNITY("Community", "Community", Icons.Filled.Language),
+    ALL_PROJECTS("All projects", "Projects", Icons.Filled.Folder),
+    DESIGN_SYSTEMS("Design systems", "Design", Icons.Filled.Palette),
+    PLUGINS("Plugins", "Plugins", Icons.Filled.Extension),
+    SETTINGS("Settings", "Settings", Icons.Filled.Settings),
 }
 
 /**
@@ -172,7 +173,7 @@ private fun NavRail(state: AppState) {
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(OdRadius.large))
+                    .clip(RoundedCornerShape(OdRadius.xlarge))
                     .background(if (selected) t.bgSubtle else t.bg)
                     .clickable { state.go(dest) }
                     .padding(horizontal = 10.dp, vertical = 8.dp),
@@ -241,34 +242,43 @@ private fun BottomNav(state: AppState) {
             Modifier
                 .fillMaxWidth()
                 .background(t.bg)
-                .padding(horizontal = 4.dp, vertical = 6.dp),
+                .navigationBarsPadding()
+                .padding(horizontal = 6.dp, vertical = 8.dp),
         ) {
             Destination.entries.forEach { dest ->
                 val selected = state.destination == dest
                 Column(
                     Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(OdRadius.large))
-                        .background(if (selected) t.bgSubtle else t.bg)
+                        .clip(RoundedCornerShape(OdRadius.xlarge))
                         .clickable { state.go(dest) }
-                        .padding(vertical = 6.dp),
+                        .padding(vertical = 2.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Icon(
-                        dest.icon,
-                        contentDescription = dest.label,
-                        tint = if (selected) t.accent else t.textMuted,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Spacer(Modifier.height(2.dp))
+                    Box(
+                        Modifier
+                            .width(48.dp)
+                            .height(28.dp)
+                            .clip(RoundedCornerShape(OdRadius.pill))
+                            .background(if (selected) t.accent else t.bg),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            dest.icon,
+                            contentDescription = dest.label,
+                            tint = if (selected) t.accentContrast else t.textMuted,
+                            modifier = Modifier.size(19.dp),
+                        )
+                    }
+                    Spacer(Modifier.height(3.dp))
                     Text(
-                        dest.label,
-                        color = if (selected) t.accent else t.textMuted,
-                        fontSize = 10.sp,
+                        dest.shortLabel,
+                        color = if (selected) t.textStrong else t.textMuted,
+                        fontSize = 10.5.sp,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                         fontFamily = AlbertSans,
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        softWrap = false,
                     )
                 }
             }
@@ -291,6 +301,7 @@ fun DesignSystemPickerDialog(
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = t.bg,
+        shape = RoundedCornerShape(20.dp),
         title = {
             Text("Choose design system", color = t.textStrong, fontFamily = AlbertSans, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
         },

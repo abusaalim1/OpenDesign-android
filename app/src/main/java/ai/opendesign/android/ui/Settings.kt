@@ -5,8 +5,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -33,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
@@ -74,25 +73,25 @@ fun SettingsScreen(state: AppState) {
     val t = LocalOdTokens.current
     var openSection by remember { mutableStateOf<String?>(null) }
 
-    Column(Modifier.fillMaxSize().background(t.bg)) {
+    Column(Modifier.fillMaxSize().background(t.accentTint)) {
         if (openSection == null) {
-            Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp)) {
-                Text("Settings", color = t.textSoft, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, fontFamily = AlbertSans)
-                Spacer(Modifier.height(4.dp))
+            Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 28.dp)) {
                 SectionTitle("Settings")
-                Spacer(Modifier.height(4.dp))
-                Text("All changes saved", color = t.textMuted, fontSize = 12.sp, fontFamily = AlbertSans, fontWeight = FontWeight.Medium)
+                Spacer(Modifier.height(6.dp))
+                Text("All changes saved", color = t.textMuted, fontSize = 13.sp, fontFamily = AlbertSans, fontWeight = FontWeight.Medium)
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(18.dp))
             Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
                 SECTIONS.forEach { section ->
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(OdRadius.xlarge))
-                            .border(1.dp, t.borderSoft, RoundedCornerShape(OdRadius.xlarge))
+                            .shadow(1.dp, RoundedCornerShape(OdRadius.xxlarge))
+                            .clip(RoundedCornerShape(OdRadius.xxlarge))
+                            .background(t.bg)
+                            .border(1.dp, t.borderSoft, RoundedCornerShape(OdRadius.xxlarge))
                             .clickable { openSection = section.id }
-                            .padding(horizontal = 16.dp, vertical = 13.dp),
+                            .padding(horizontal = 17.dp, vertical = 15.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
@@ -102,31 +101,35 @@ fun SettingsScreen(state: AppState) {
                         }
                         Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = t.textSoft)
                     }
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(10.dp))
                 }
                 Spacer(Modifier.height(24.dp))
             }
         } else {
             val section = SECTIONS.first { it.id == openSection }
             Row(
-                Modifier.padding(start = 12.dp, end = 20.dp, top = 16.dp),
+                Modifier.padding(start = 16.dp, end = 20.dp, top = 20.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
                     Modifier
-                        .clip(RoundedCornerShape(OdRadius.large))
+                        .shadow(1.dp, RoundedCornerShape(OdRadius.pill))
+                        .clip(RoundedCornerShape(OdRadius.pill))
+                        .background(t.bg)
+                        .border(1.dp, t.borderSoft, RoundedCornerShape(OdRadius.pill))
                         .clickable { openSection = null }
-                        .padding(8.dp),
+                        .padding(9.dp),
                 ) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = t.text)
                 }
-                Spacer(Modifier.width(4.dp))
+                Spacer(Modifier.width(12.dp))
                 Column {
-                    Text(section.title, color = t.textStrong, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, fontFamily = AlbertSans)
+                    Text(section.title, color = t.textStrong, fontSize = 20.sp, letterSpacing = (-0.3).sp, fontWeight = FontWeight.SemiBold, fontFamily = AlbertSans)
+                    Spacer(Modifier.height(2.dp))
                     Text(section.subtitle, color = t.textMuted, fontSize = 12.sp, fontFamily = AlbertSans, fontWeight = FontWeight.Medium)
                 }
             }
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(18.dp))
             Column(
                 Modifier
                     .fillMaxSize()
@@ -203,7 +206,7 @@ private fun AboutSection() {
     val t = LocalOdTokens.current
     val rows = listOf(
         "App" to "OpenDesign for Android",
-        "Version" to "0.27.3-android.2",
+        "Version" to "0.27.3-android.3",
         "Upstream" to "nexu-io/open-design v0.27.3 (Apache-2.0)",
         "Package" to "ai.opendesign.android",
         "Execution" to "BYOK (desktop coding-agent CLIs cannot run on Android)",
@@ -266,7 +269,6 @@ private fun DesignSystemsSettingsSection(state: AppState) {
 // Models & providers (BYOK)
 // ---------------------------------------------------------------------------
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ModelsProvidersSection(state: AppState) {
     val t = LocalOdTokens.current
@@ -286,29 +288,34 @@ private fun ModelsProvidersSection(state: AppState) {
     Row {
         Box(
             Modifier
-                .clip(RoundedCornerShape(OdRadius.large))
+                .weight(1f)
+                .clip(RoundedCornerShape(OdRadius.xlarge))
                 .background(t.bgSubtle)
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = 10.dp, vertical = 12.dp),
+            contentAlignment = Alignment.Center,
         ) {
-            Text("Local CLI — desktop only", color = t.textSoft, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = AlbertSans)
+            Text("Local CLI — desktop only", color = t.textSoft, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, fontFamily = AlbertSans, maxLines = 1, softWrap = false)
         }
         Spacer(Modifier.width(8.dp))
         Box(
             Modifier
-                .clip(RoundedCornerShape(OdRadius.large))
+                .weight(1f)
+                .shadow(1.dp, RoundedCornerShape(OdRadius.xlarge))
+                .clip(RoundedCornerShape(OdRadius.xlarge))
                 .background(t.brandSurface)
-                .border(1.dp, t.brandInk.copy(alpha = 0.35f), RoundedCornerShape(OdRadius.large))
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .border(1.dp, t.brandInk.copy(alpha = 0.35f), RoundedCornerShape(OdRadius.xlarge))
+                .padding(horizontal = 10.dp, vertical = 12.dp),
+            contentAlignment = Alignment.Center,
         ) {
-            Text("API provider (BYOK)", color = t.brandInk, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = AlbertSans)
+            Text("API provider (BYOK)", color = t.brandInk, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, fontFamily = AlbertSans, maxLines = 1, softWrap = false)
         }
     }
     Spacer(Modifier.height(20.dp))
 
     // Protocol tabs
-    Text("Protocol", color = t.textStrong, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = AlbertSans)
+    Text("PROTOCOL", color = t.textSoft, fontSize = 11.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.SemiBold, fontFamily = AlbertSans)
     Spacer(Modifier.height(8.dp))
-    FlowRow {
+    OdPillRow(horizontalPadding = 2.dp) {
         PROTOCOL_TABS.forEach { tab ->
             OdPill(tab.label, selected = settings.protocol == tab.id, onClick = {
                 val first = KNOWN_PROVIDERS.firstOrNull { it.protocol == tab.id }
@@ -321,22 +328,23 @@ private fun ModelsProvidersSection(state: AppState) {
                     ),
                 )
             })
-            Spacer(Modifier.width(6.dp))
         }
     }
     Spacer(Modifier.height(20.dp))
 
     // Provider preset
-    Text("Provider", color = t.textStrong, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = AlbertSans)
+    Text("PROVIDER", color = t.textSoft, fontSize = 11.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.SemiBold, fontFamily = AlbertSans)
     Spacer(Modifier.height(8.dp))
     Box {
         Row(
             Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(OdRadius.large))
-                .border(1.dp, t.border, RoundedCornerShape(OdRadius.large))
+                .shadow(1.dp, RoundedCornerShape(14.dp))
+                .clip(RoundedCornerShape(14.dp))
+                .background(t.bg)
+                .border(1.dp, t.borderSoft, RoundedCornerShape(14.dp))
                 .clickable { providerMenuOpen = true }
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+                .padding(horizontal = 15.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(settings.providerLabel, color = t.textStrong, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, fontFamily = AlbertSans, modifier = Modifier.weight(1f))
@@ -371,7 +379,7 @@ private fun ModelsProvidersSection(state: AppState) {
 
     // API key
     val tab = PROTOCOL_TABS.firstOrNull { it.id == settings.protocol }
-    Text("API key", color = t.textStrong, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = AlbertSans)
+    Text("API KEY", color = t.textSoft, fontSize = 11.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.SemiBold, fontFamily = AlbertSans)
     Spacer(Modifier.height(8.dp))
     OdTextField(
         value = settings.apiKey,
@@ -389,7 +397,7 @@ private fun ModelsProvidersSection(state: AppState) {
     // Base URL (hidden for fixed-origin AIHubMix upstream; kept editable here
     // only when not aihubmix)
     if (settings.protocol != "aihubmix") {
-        Text("Base URL", color = t.textStrong, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = AlbertSans)
+        Text("BASE URL", color = t.textSoft, fontSize = 11.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.SemiBold, fontFamily = AlbertSans)
         Spacer(Modifier.height(8.dp))
         OdTextField(
             value = settings.baseUrl,
@@ -400,7 +408,7 @@ private fun ModelsProvidersSection(state: AppState) {
     }
 
     if (settings.protocol == "azure") {
-        Text("API version", color = t.textStrong, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = AlbertSans)
+        Text("API VERSION", color = t.textSoft, fontSize = 11.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.SemiBold, fontFamily = AlbertSans)
         Spacer(Modifier.height(8.dp))
         OdTextField(
             value = settings.apiVersion,
@@ -411,7 +419,7 @@ private fun ModelsProvidersSection(state: AppState) {
     }
 
     // Model
-    Text("Model", color = t.textStrong, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = AlbertSans)
+    Text("MODEL", color = t.textSoft, fontSize = 11.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.SemiBold, fontFamily = AlbertSans)
     Spacer(Modifier.height(8.dp))
     val providerModels = KNOWN_PROVIDERS
         .firstOrNull { it.label == settings.providerLabel }
@@ -454,9 +462,11 @@ private fun SettingsBlock(title: String, subtitle: String, content: @Composable 
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(OdRadius.xlarge))
-            .border(1.dp, t.borderSoft, RoundedCornerShape(OdRadius.xlarge))
-            .padding(16.dp),
+            .shadow(1.dp, RoundedCornerShape(OdRadius.xxlarge))
+            .clip(RoundedCornerShape(OdRadius.xxlarge))
+            .background(t.bg)
+            .border(1.dp, t.borderSoft, RoundedCornerShape(OdRadius.xxlarge))
+            .padding(18.dp),
     ) {
         Text(title, color = t.textStrong, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, fontFamily = AlbertSans)
         Spacer(Modifier.height(2.dp))
@@ -478,10 +488,11 @@ fun OdTextField(
     Box(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(OdRadius.large))
-            .background(t.bgPanel)
-            .border(1.dp, t.borderSoft, RoundedCornerShape(OdRadius.large))
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .shadow(1.dp, RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(14.dp))
+            .background(t.bg)
+            .border(1.dp, t.borderSoft, RoundedCornerShape(14.dp))
+            .padding(horizontal = 15.dp, vertical = 14.dp),
     ) {
         if (value.isEmpty()) {
             Text(placeholder, color = t.textSoft, fontSize = 13.sp, fontFamily = JiduMono)
@@ -509,10 +520,11 @@ fun OdTextArea(
     Box(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(OdRadius.large))
-            .background(t.bgPanel)
-            .border(1.dp, t.borderSoft, RoundedCornerShape(OdRadius.large))
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .shadow(1.dp, RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(14.dp))
+            .background(t.bg)
+            .border(1.dp, t.borderSoft, RoundedCornerShape(14.dp))
+            .padding(horizontal = 15.dp, vertical = 14.dp),
     ) {
         if (value.isEmpty()) {
             Text(placeholder, color = t.textSoft, fontSize = 13.sp, fontFamily = AlbertSans, fontWeight = FontWeight.Medium)

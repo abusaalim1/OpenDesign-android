@@ -48,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -230,14 +231,18 @@ fun WorkspaceScreen(state: AppState, projectId: String) {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(t.bg)) {
+    Column(Modifier.fillMaxSize().background(t.accentTint)) {
         // Header: back, project name, Chat/Preview switch
         Row(
-            Modifier.fillMaxWidth().padding(start = 8.dp, end = 16.dp, top = 10.dp, bottom = 6.dp),
+            Modifier.fillMaxWidth().background(t.bg)
+                .padding(start = 12.dp, end = 16.dp, top = 14.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                Modifier.clip(RoundedCornerShape(OdRadius.large))
+                Modifier.shadow(1.dp, RoundedCornerShape(OdRadius.pill))
+                    .clip(RoundedCornerShape(OdRadius.pill))
+                    .background(t.bg)
+                    .border(1.dp, t.borderSoft, RoundedCornerShape(OdRadius.pill))
                     .clickable { state.closeProject() }
                     .padding(8.dp),
             ) {
@@ -246,7 +251,7 @@ fun WorkspaceScreen(state: AppState, projectId: String) {
             Column(Modifier.weight(1f)) {
                 Text(
                     current.name,
-                    color = t.textStrong, fontSize = 15.sp,
+                    color = t.textStrong, fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold, fontFamily = AlbertSans,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
@@ -311,10 +316,11 @@ private fun PaneTab(label: String, selected: Boolean, onClick: () -> Unit) {
     val t = LocalOdTokens.current
     Box(
         Modifier
+            .shadow(if (selected) 1.dp else 0.dp, RoundedCornerShape(OdRadius.pill))
             .clip(RoundedCornerShape(OdRadius.pill))
             .background(if (selected) t.bg else t.bgSubtle)
             .clickable { onClick() }
-            .padding(horizontal = 14.dp, vertical = 6.dp),
+            .padding(horizontal = 16.dp, vertical = 7.dp),
     ) {
         Text(
             label,
@@ -415,7 +421,7 @@ private fun ChatPane(
             }
         }
 
-        Box(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+        Box(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
             OdComposer(
                 value = draft,
                 onValueChange = onDraftChange,
@@ -445,9 +451,9 @@ private fun MessageBubble(message: ChatMessage, onOpenPreview: () -> Unit) {
         if (message.role == MessageRole.USER) {
             Box(
                 Modifier
-                    .clip(RoundedCornerShape(OdRadius.xlarge))
+                    .clip(RoundedCornerShape(OdRadius.xxlarge))
                     .background(t.bgSubtle)
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                    .padding(horizontal = 15.dp, vertical = 11.dp),
             ) {
                 Text(
                     message.content,
@@ -567,8 +573,8 @@ private fun PreviewPane(
     Column(modifier.fillMaxWidth()) {
         // File tab bar
         Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().background(t.bg).horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (fileNames.isEmpty()) {
@@ -582,10 +588,11 @@ private fun PreviewPane(
                 val selected = name == activeFile
                 Box(
                     Modifier
-                        .clip(RoundedCornerShape(OdRadius.large))
+                        .shadow(if (selected) 1.dp else 0.dp, RoundedCornerShape(10.dp))
+                        .clip(RoundedCornerShape(10.dp))
                         .background(if (selected) t.bgSubtle else t.bg)
                         .clickable { activeFile = name }
-                        .padding(horizontal = 12.dp, vertical = 7.dp),
+                        .padding(horizontal = 13.dp, vertical = 8.dp),
                 ) {
                     Text(
                         name,
@@ -601,7 +608,7 @@ private fun PreviewPane(
 
         // Toolbar: Preview/Code, viewport, export
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().background(t.bg).padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
@@ -610,7 +617,7 @@ private fun PreviewPane(
                 PaneTab("Preview", !codeMode) { codeMode = false }
                 PaneTab("Code", codeMode) { codeMode = true }
             }
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(8.dp))
             ViewportButton(Icons.Filled.Computer, "Desktop", viewport == Viewport.DESKTOP) {
                 viewport = Viewport.DESKTOP
             }
@@ -747,10 +754,10 @@ private fun ViewportButton(
     val t = LocalOdTokens.current
     Box(
         Modifier
-            .clip(RoundedCornerShape(OdRadius.large))
+            .clip(RoundedCornerShape(10.dp))
             .background(if (selected) t.bgSubtle else t.bg)
             .clickable { onClick() }
-            .padding(8.dp),
+            .padding(9.dp),
     ) {
         Icon(
             icon,

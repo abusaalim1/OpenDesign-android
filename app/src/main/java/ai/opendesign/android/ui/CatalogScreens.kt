@@ -5,13 +5,14 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -38,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,11 +65,11 @@ private fun formatDate(ms: Long): String =
 @Composable
 private fun ScreenHeader(title: String, subtitle: String? = null) {
     val t = LocalOdTokens.current
-    Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp)) {
+    Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 28.dp)) {
         SectionTitle(title)
         if (subtitle != null) {
-            Spacer(Modifier.height(4.dp))
-            Text(subtitle, color = t.textMuted, fontSize = 13.sp, fontFamily = AlbertSans, fontWeight = FontWeight.Medium)
+            Spacer(Modifier.height(6.dp))
+            Text(subtitle, color = t.textMuted, fontSize = 13.sp, lineHeight = 18.sp, fontFamily = AlbertSans, fontWeight = FontWeight.Medium)
         }
     }
 }
@@ -76,7 +78,6 @@ private fun ScreenHeader(title: String, subtitle: String? = null) {
 // All projects
 // ---------------------------------------------------------------------------
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AllProjectsScreen(state: AppState) {
     val t = LocalOdTokens.current
@@ -91,7 +92,7 @@ fun AllProjectsScreen(state: AppState) {
         .filter { kindFilter == null || it.kind == kindFilter }
         .let { if (sortNewest) it.sortedByDescending { p -> p.updatedAt } else it.sortedBy { p -> p.name.lowercase() } }
 
-    Column(Modifier.fillMaxSize().background(t.bg)) {
+    Column(Modifier.fillMaxSize().background(t.accentTint)) {
         ScreenHeader("All projects")
         Spacer(Modifier.height(14.dp))
         Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -100,9 +101,8 @@ fun AllProjectsScreen(state: AppState) {
             OdGhostButton(if (sortNewest) "Newest first" else "Name", onClick = { sortNewest = !sortNewest })
         }
         Spacer(Modifier.height(10.dp))
-        FlowRow(Modifier.padding(horizontal = 20.dp)) {
+        OdPillRow {
             OdPill("Any type", selected = kindFilter == null, onClick = { kindFilter = null })
-            Spacer(Modifier.width(6.dp))
             listOf(
                 ArtifactKind.PROTOTYPE to "Prototype",
                 ArtifactKind.DECK to "Slides",
@@ -112,7 +112,6 @@ fun AllProjectsScreen(state: AppState) {
                 OdPill(label, selected = kindFilter == kind, onClick = {
                     kindFilter = if (kindFilter == kind) null else kind
                 })
-                Spacer(Modifier.width(6.dp))
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -144,7 +143,7 @@ fun AllProjectsScreen(state: AppState) {
                         },
                         onDelete = { deleteTarget = project },
                     )
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(10.dp))
                 }
                 item { Spacer(Modifier.height(24.dp)) }
             }
@@ -156,6 +155,7 @@ fun AllProjectsScreen(state: AppState) {
         AlertDialog(
             onDismissRequest = { renameTarget = null },
             containerColor = t.bg,
+            shape = RoundedCornerShape(20.dp),
             title = { Text("Rename project", fontFamily = AlbertSans, fontWeight = FontWeight.SemiBold, color = t.textStrong) },
             text = { OdSearchField(name, { name = it }, "Project name") },
             confirmButton = {
@@ -184,6 +184,7 @@ fun AllProjectsScreen(state: AppState) {
         AlertDialog(
             onDismissRequest = { deleteTarget = null },
             containerColor = t.bg,
+            shape = RoundedCornerShape(20.dp),
             title = { Text("Delete \"${project.name}\"?", fontFamily = AlbertSans, fontWeight = FontWeight.SemiBold, color = t.textStrong) },
             text = {
                 Text(
@@ -224,10 +225,12 @@ private fun ProjectRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(OdRadius.xlarge))
-            .border(1.dp, t.borderSoft, RoundedCornerShape(OdRadius.xlarge))
+            .shadow(1.dp, RoundedCornerShape(OdRadius.xxlarge))
+            .clip(RoundedCornerShape(OdRadius.xxlarge))
+            .background(t.bg)
+            .border(1.dp, t.borderSoft, RoundedCornerShape(OdRadius.xxlarge))
             .clickable { onOpen() }
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 17.dp, vertical = 15.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -274,7 +277,6 @@ private fun ProjectRow(
 // Design systems (real bundled catalog: 152 systems)
 // ---------------------------------------------------------------------------
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DesignSystemsScreen(state: AppState) {
     val t = LocalOdTokens.current
@@ -293,31 +295,32 @@ fun DesignSystemsScreen(state: AppState) {
             (category == null || it.category == category)
     }
 
-    Column(Modifier.fillMaxSize().background(t.bg)) {
+    Column(Modifier.fillMaxSize().background(t.accentTint)) {
         ScreenHeader("Design systems", "${systems.size} official presets bundled from upstream")
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(18.dp))
         OdSearchField(
             query, { query = it }, "Search design systems…",
             Modifier.padding(horizontal = 20.dp).fillMaxWidth(),
         )
         Spacer(Modifier.height(10.dp))
-        FlowRow(Modifier.padding(horizontal = 20.dp)) {
+        OdPillRow {
             OdPill("All", selected = category == null, onClick = { category = null })
-            Spacer(Modifier.width(6.dp))
             categories.forEach { cat ->
                 OdPill(cat, selected = category == cat, onClick = {
                     category = if (category == cat) null else cat
                 })
-                Spacer(Modifier.width(6.dp))
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(14.dp))
         if (filtered.isEmpty()) {
             EmptyState("No design systems match your search.")
         } else {
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 160.dp),
-                modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp),
+                columns = GridCells.Adaptive(minSize = 158.dp),
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 items(filtered, key = { it.id }) { ds ->
                     DesignSystemCard(
@@ -357,14 +360,17 @@ private fun DesignSystemCard(ds: DesignSystemEntry, isDefault: Boolean, onClick:
     val t = LocalOdTokens.current
     Column(
         Modifier
-            .padding(4.dp)
-            .clip(RoundedCornerShape(OdRadius.xlarge))
-            .border(1.dp, t.borderSoft, RoundedCornerShape(OdRadius.xlarge))
+            .fillMaxWidth()
+            .heightIn(min = 176.dp)
+            .shadow(1.dp, RoundedCornerShape(OdRadius.xxlarge))
+            .clip(RoundedCornerShape(OdRadius.xxlarge))
+            .background(t.bg)
+            .border(1.dp, t.borderSoft, RoundedCornerShape(OdRadius.xxlarge))
             .clickable { onClick() }
-            .padding(14.dp),
+            .padding(16.dp),
     ) {
         ColorSwatches(ds.colors)
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
         Text(
             ds.name,
             color = t.textStrong, fontSize = 14.sp,
@@ -411,6 +417,7 @@ private fun DesignSystemDetailDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = t.bg,
+        shape = RoundedCornerShape(20.dp),
         title = {
             Column {
                 Text(ds.name, fontFamily = AlbertSans, fontWeight = FontWeight.SemiBold, color = t.textStrong, fontSize = 17.sp)
@@ -488,7 +495,6 @@ private fun DesignSystemDetailDialog(
 // Plugins / Skills (real bundled catalog: 169 skills)
 // ---------------------------------------------------------------------------
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PluginsScreen(state: AppState) {
     val t = LocalOdTokens.current
@@ -508,9 +514,9 @@ fun PluginsScreen(state: AppState) {
             (category == null || it.category == category)
     }
 
-    Column(Modifier.fillMaxSize().background(t.bg)) {
+    Column(Modifier.fillMaxSize().background(t.accentTint)) {
         ScreenHeader("Plugins")
-        Spacer(Modifier.height(14.dp))
+        Spacer(Modifier.height(18.dp))
         Row(Modifier.padding(horizontal = 20.dp)) {
             OdPill("Expert suites", selected = mode == "suites", onClick = { mode = "suites" })
             Spacer(Modifier.width(8.dp))
@@ -543,17 +549,15 @@ fun PluginsScreen(state: AppState) {
                 Modifier.padding(horizontal = 20.dp).fillMaxWidth(),
             )
             Spacer(Modifier.height(10.dp))
-            FlowRow(Modifier.padding(horizontal = 20.dp)) {
+            OdPillRow {
                 OdPill("All", selected = category == null, onClick = { category = null })
-                Spacer(Modifier.width(6.dp))
                 categories.forEach { cat ->
                     OdPill(cat, selected = category == cat, onClick = {
                         category = if (category == cat) null else cat
                     })
-                    Spacer(Modifier.width(6.dp))
                 }
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(12.dp))
             if (filtered.isEmpty()) {
                 EmptyState("No skills match your search.")
             } else {
@@ -564,7 +568,7 @@ fun PluginsScreen(state: AppState) {
                             active = state.settings.defaultSkillId == skill.id,
                             onClick = { detail = skill },
                         )
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(10.dp))
                     }
                     item { Spacer(Modifier.height(24.dp)) }
                 }
@@ -576,6 +580,7 @@ fun PluginsScreen(state: AppState) {
         AlertDialog(
             onDismissRequest = { detail = null },
             containerColor = t.bg,
+            shape = RoundedCornerShape(20.dp),
             title = {
                 Column {
                     Text(
@@ -643,11 +648,12 @@ private fun SkillRow(skill: SkillEntry, active: Boolean, onClick: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(OdRadius.xlarge))
+            .shadow(1.dp, RoundedCornerShape(OdRadius.xxlarge))
+            .clip(RoundedCornerShape(OdRadius.xxlarge))
             .background(if (active) t.brandSurface else t.bg)
-            .border(1.dp, if (active) t.brandInk.copy(alpha = 0.35f) else t.borderSoft, RoundedCornerShape(OdRadius.xlarge))
+            .border(1.dp, if (active) t.brandInk.copy(alpha = 0.35f) else t.borderSoft, RoundedCornerShape(OdRadius.xxlarge))
             .clickable { onClick() }
-            .padding(horizontal = 16.dp, vertical = 13.dp),
+            .padding(horizontal = 17.dp, vertical = 15.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (!skill.emoji.isNullOrBlank()) {
@@ -684,7 +690,6 @@ private fun SkillRow(skill: SkillEntry, active: Boolean, onClick: () -> Unit) {
 // Community — bundled templates (cloud-published gallery needs the service)
 // ---------------------------------------------------------------------------
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CommunityScreen(state: AppState) {
     val t = LocalOdTokens.current
@@ -697,21 +702,19 @@ fun CommunityScreen(state: AppState) {
             (typeFilter == null || it.mode == typeFilter)
     }
 
-    Column(Modifier.fillMaxSize().background(t.bg)) {
+    Column(Modifier.fillMaxSize().background(t.accentTint)) {
         ScreenHeader(
             "Community",
             "Bundled templates from the upstream catalog. Templates published to the community will show up here when connected to the service.",
         )
         Spacer(Modifier.height(14.dp))
-        FlowRow(Modifier.padding(horizontal = 20.dp)) {
+        OdPillRow {
             OdPill("All", selected = typeFilter == null, onClick = { typeFilter = null })
-            Spacer(Modifier.width(6.dp))
             listOf("prototype" to "Prototype", "deck" to "Slide deck", "template" to "Template")
                 .forEach { (id, label) ->
                     OdPill(label, selected = typeFilter == id, onClick = {
                         typeFilter = if (typeFilter == id) null else id
                     })
-                    Spacer(Modifier.width(6.dp))
                 }
         }
         Spacer(Modifier.height(12.dp))
@@ -719,16 +722,21 @@ fun CommunityScreen(state: AppState) {
             EmptyState("No templates yet")
         } else {
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 160.dp),
-                modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp),
+                columns = GridCells.Adaptive(minSize = 158.dp),
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 items(templates, key = { it.id }) { skill ->
                     Column(
                         Modifier
-                            .padding(4.dp)
-                            .clip(RoundedCornerShape(OdRadius.xlarge))
-                            .border(1.dp, t.borderSoft, RoundedCornerShape(OdRadius.xlarge))
-                            .padding(14.dp),
+                            .fillMaxWidth()
+                            .shadow(1.dp, RoundedCornerShape(OdRadius.xxlarge))
+                            .clip(RoundedCornerShape(OdRadius.xxlarge))
+                            .background(t.bg)
+                            .border(1.dp, t.borderSoft, RoundedCornerShape(OdRadius.xxlarge))
+                            .padding(16.dp),
                     ) {
                         if (!skill.emoji.isNullOrBlank()) {
                             Text(skill.emoji, fontSize = 22.sp)
