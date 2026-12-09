@@ -1,0 +1,33 @@
+plugins { id 'com.android.application' }
+
+def ks = System.getenv('OD_KEYSTORE')
+android {
+    namespace 'ai.opendesign.android'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'ai.opendesign.android'
+        minSdk 29
+        targetSdk 35
+        versionCode 1
+        versionName '0.27.4-android.1'
+        ndk { abiFilters 'arm64-v8a' }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    signingConfigs {
+        if (ks) {
+            release {
+                storeFile file(ks)
+                storePassword System.getenv('OD_STORE_PASSWORD')
+                keyAlias System.getenv('OD_KEY_ALIAS')
+                keyPassword System.getenv('OD_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ks) signingConfig signingConfigs.release
+        }
+    }
+    packaging { jniLibs { useLegacyPackaging = true } }
+}
