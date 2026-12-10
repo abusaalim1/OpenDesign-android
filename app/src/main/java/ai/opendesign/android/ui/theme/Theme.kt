@@ -58,6 +58,20 @@ data class OdTokens(
     val red: Color,
     val amber: Color,
     val selectInk: Color,
+    /** Entry main-card surface (EntryShell .memberFrame, light literal). */
+    val mainCard: Color,
+    /** Rail/nav active+hover fill: color-mix(--text-strong 10%, transparent). */
+    val railFill: Color,
+    /** Rail active ink literal. */
+    val inkActive: Color,
+    /** --material-separator. */
+    val separator: Color,
+    /** Chat user bubble ground literal. */
+    val userBubble: Color,
+    /** Workspace Share (dark primary) / Export (quiet) pair. */
+    val shareGround: Color,
+    val exportGround: Color,
+    val exportInk: Color,
     val dark: Boolean,
 )
 
@@ -97,6 +111,14 @@ val LightTokens = OdTokens(
     red = Color(0xFFF04142),
     amber = Color(0xFFFF7528),
     selectInk = Color(0xFF353535),
+    mainCard = Color(0xFFFCFAF9),
+    railFill = Color(0x1A202020),
+    inkActive = Color(0xFF121212),
+    separator = Color(0x2E494949),
+    userBubble = Color(0xFF121212),
+    shareGround = Color(0xFF242424),
+    exportGround = Color(0xFFF2F2F3),
+    exportInk = Color(0xFF555555),
     dark = false,
 )
 
@@ -136,6 +158,14 @@ val DarkTokens = OdTokens(
     red = Color(0xFFFF5E5E),
     amber = Color(0xFFFFC740),
     selectInk = Color(0xFFEDEDED),
+    mainCard = Color(0xFF202020),
+    railFill = Color(0x1AFAFAFA),
+    inkActive = Color(0xFFFAFAFA),
+    separator = Color(0x2EBDBDBD),
+    userBubble = Color(0xFF121212),
+    shareGround = Color(0xFF242424),
+    exportGround = Color(0xFF353535),
+    exportInk = Color(0xFFBDBDBD),
     dark = true,
 )
 
@@ -183,9 +213,13 @@ private fun odTypography(): Typography {
     )
 }
 
+/**
+ * Desktop forces light (state/appearance.ts FORCED_APP_THEME='light');
+ * dark tokens exist upstream but are unreachable — same here.
+ */
 @Composable
 fun OpenDesignTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val tokens = if (darkTheme) DarkTokens else LightTokens
